@@ -1,23 +1,55 @@
-# Python Hello
+# StreamLoop · Ajustando el modelo de cancelación
 
-The most basic boilerplate to start a Python project at 4Geeks is to start your very first Python project from scratch.
+Proyecto de 4Geeks Academy (AI Engineering): ajuste sistemático de hiperparámetros de un clasificador de cancelación (*churn*) de clientes.
 
-## What to do next?
+## Objetivo
 
-Open the `main.py` file and start writing your code.
+El tech lead quiere ver que se buscó de forma sistemática la mejor configuración del clasificador de churn y entender por qué se eligió la versión final. El proceso es:
 
-Execute your code by typing the following command on your terminal:
+1. **Línea base**: `RandomForestClassifier` con hiperparámetros por defecto.
+2. **Búsqueda amplia y económica**: `RandomizedSearchCV`.
+3. **Búsqueda precisa y focalizada**: `GridSearchCV` acotado alrededor de lo mejor del paso anterior.
+4. **Análisis de estabilidad** de los mejores candidatos entre folds de validación cruzada.
+5. **Modelo final** comparado con la línea base usando las mismas métricas.
+
+## Dataset
+
+[Telco Customer Churn (IBM)](https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv). Se carga directamente desde la URL con `pandas.read_csv`.
+
+- **Variable objetivo:** `Churn` (`Yes`/`No` → 1/0).
+- `customerID` se descarta y `TotalCharges` se convierte a numérico (contiene cadenas vacías).
+
+## Métrica: F2
+
+Para el negocio, un cliente que cancela sin ser detectado (falso negativo) cuesta mucho más que una acción de retención innecesaria (falso positivo). Por eso las búsquedas optimizan **F2** (`make_scorer(fbeta_score, beta=2)`):
+
+- da al recall el doble de peso que a la precision;
+- no premia al modelo trivial «todos cancelan», que tendría recall 1.0 pero precision muy baja;
+- evita la `accuracy`, engañosa con clases desbalanceadas.
+
+## Garantías anti-fuga
+
+- Todo el preprocesamiento (imputación, escalado, one-hot) vive dentro de un `Pipeline`.
+- `train_test_split` estratificado (80/20, `random_state=42`) antes de cualquier modelado.
+- Las búsquedas usan solo `X_train` / `y_train` con `StratifiedKFold(5)`.
+- El test set se usa exactamente dos veces: línea base y modelo final.
+
+## Estructura del repositorio
+
+| Ruta | Contenido |
+|------|-----------|
+| `notebooks/streamloop_churn_tuning.ipynb` | Notebook principal con todo el proceso |
+| `results/` | Métricas (JSON), tablas (CSV) y gráficos generados por el notebook |
+| `tuning_report.md` | Reporte final del ajuste (se añade en la última fase) |
+| `memory-bank/` | Plan por fases y registro de avance |
+| `requirements.txt` | Dependencias de Python |
+| `learn.json` | Metadatos del proyecto en 4Geeks |
+
+## Cómo ejecutar
 
 ```bash
-$ python main.py
+pip install -r requirements.txt
+jupyter nbconvert --to notebook --execute --inplace notebooks/streamloop_churn_tuning.ipynb
 ```
 
-You can create and include as many python files (a.k.a. modules) as you want using the import statements.
-
-## Requirements
-
-Make sure you have Python installed in your computer. We strongly recommend [installing Python through Pyenv ](https://4geeks.com/how-to/what-is-pyenv-and-how-to-install-pyenv) to avoid version conflicts in the future.
-
-### Contributors
-
-This template was built as part of the [4Geeks Python Resources](https://4geeks.com/technology/python) for learning at [4Geeks.com](https://4geeks.com) by [Alejandro Sanchez](https://twitter.com/alesanchezr) and [many other contributors](https://github.com/4GeeksAcademy/python-hello/graphs/contributors).
+El notebook también se puede abrir y ejecutar de forma interactiva con Jupyter o VS Code. Todos los procesos aleatorios usan `random_state=42`.
