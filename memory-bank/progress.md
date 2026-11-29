@@ -10,17 +10,25 @@
 - Versiones exactas fijadas en `requirements.txt` tras la validación.
 - Dependencias instaladas con `pip install -r requirements.txt` y notebook ejecutado sin errores con `nbconvert`.
 
-## Fase 1 — Línea base (2026-11-29) ✅ — pendiente de validación del supervisor
+## Fase 1 — Línea base (2026-11-29) ✅ — validada (`OK fase 1`)
 
 - Carga desde la URL, `customerID` eliminado, `TotalCharges` → numérico (11 `NaN`, sin imputar fuera del pipeline), `Churn` → 1/0. Shape (7043, 20); churn 26,54 %.
 - Split estratificado 80/20 (`random_state=42`): train (5634, 19), test (1409, 19).
 - Pipeline: `ColumnTransformer` (mediana + `StandardScaler` / moda + `OneHotEncoder`) + `RandomForestClassifier(random_state=42)` en el paso `clf`.
 - 🔒 Uso 1/2 del test set: recall 0,4759 · precision 0,6034 · F1 0,5321 · **F2 0,4969** · ROC-AUC 0,8162 · accuracy 0,7779. Matriz [[918, 117], [196, 178]].
 - Métricas en `results/baseline_metrics.json`.
+- Tras la validación: lectura de la línea base con cifras reales y nota sobre el uso determinista del test set.
+
+## Fase 2 — RandomizedSearchCV (2026-11-29) ✅ — pendiente de validación del supervisor
+
+- `StratifiedKFold(5, shuffle=True, random_state=42)`, scoring F2, 50 iteraciones, solo `X_train` / `y_train`.
+- Mejor F2 medio en CV: **0,7221** (`balanced`, `max_depth=4`, `log2`, `min_samples_leaf=4`, `min_samples_split=15`, `n_estimators=450`).
+- Top 10 en `results/random_search_top10.csv` (F2 0,7197–0,7221; std 0,015–0,023).
+- Hallazgos: `class_weight=None` muy inferior (máx. 0,5378); árboles poco profundos (4–6); más regularización en hojas ayuda; `n_estimators` poco relevante.
+- Grid propuesto (144 combinaciones): `class_weight` {balanced, balanced_subsample} × `max_depth` {3, 4, 5, 6} × `max_features` {log2, 0.3, 0.5} × `min_samples_leaf` {5, 10, 15} × `min_samples_split` {10, 25}, con `n_estimators=300`.
 
 ## Pendiente
 
-- Fase 2 — RandomizedSearchCV.
 - Fase 3 — GridSearchCV.
 - Fase 4 — Análisis de estabilidad.
 - Fase 5 — Modelo final y reporte.
