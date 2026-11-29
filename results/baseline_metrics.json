@@ -1,0 +1,27 @@
+{
+  "model": "RandomForestClassifier (hiperparámetros por defecto)",
+  "metrics": {
+    "recall": 0.4759,
+    "precision": 0.6034,
+    "f1": 0.5321,
+    "f2": 0.4969,
+    "roc_auc": 0.8162,
+    "accuracy": 0.7779
+  },
+  "confusion_matrix": {
+    "labels": [
+      0,
+      1
+    ],
+    "matrix": [
+      [
+        918,
+        117
+      ],
+      [
+        196,
+        178
+      ]
+    ]
+  }
+}
