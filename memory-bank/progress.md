@@ -36,7 +36,7 @@
 - Ejecución completa del notebook: 18 min 17 s (una sola vez, en segundo plano).
 - Tras la validación: celda markdown que justifica por qué el borde del grid (`max_depth=6`, `min_samples_leaf=15`) no preocupa.
 
-## Fase 4 — Análisis de estabilidad (2026-11-30) ✅ — pendiente de validación del supervisor
+## Fase 4 — Análisis de estabilidad (2026-11-30) ✅ — validada (`OK fase 4`, modelo final: candidato #1)
 
 - Top 5 del Grid por `mean_test_score` con params, mean, std, min, max por fold, `mean_train_score` y `gap = mean_train_score − mean_test_score` → `results/grid_top5_stability.csv`.
 - Boxplot de los F2 por fold → `results/top5_folds_boxplot.png` (también en el notebook).
@@ -44,6 +44,16 @@
 - #1 y #2 son el mismo modelo: con `min_samples_leaf=15`, `min_samples_split` 10 y 25 no restringen nada.
 - Test sin usar desde la línea base. Ejecución completa: 18 min 43 s, `rc=0`, lanzada desacoplada con `nohup` + `setsid` (la anterior murió al cerrarse el navegador).
 
+## Fase 5 — Modelo final y reporte (2026-11-30) ✅ — pendiente de validación del supervisor
+
+- Justificación del candidato #1 al final de la sección 7 del notebook (5 puntos del supervisor).
+- 🔒 Uso 2/2 del test set con `grid_search.best_estimator_` (sin reentrenar a mano): recall 0,7995 · precision 0,5173 · F1 0,6282 · **F2 0,7208** · ROC-AUC 0,8435 · accuracy 0,7488. Matriz [[756, 279], [75, 299]].
+- Frente a la línea base (test vs test): F2 +0,2239, recall +0,3235; FN 196 → 75, FP 117 → 279.
+- `results/final_metrics.json` y `results/baseline_vs_final.csv`.
+- `tuning_report.md` (8 apartados) y resumen de resultados en el `README.md`.
+- `grep`: `X_test` / `y_test` solo en el split y en las dos celdas 🔒.
+- Ejecución completa: 20 min 51 s, `rc=0`, desacoplada con `nohup` + `setsid`.
+
 ## Pendiente
 
-- Fase 5 — Modelo final y reporte.
+- Validación final del supervisor.
