@@ -34,13 +34,32 @@ Para el negocio, un cliente que cancela sin ser detectado (falso negativo) cuest
 - Las búsquedas usan solo `X_train` / `y_train` con `StratifiedKFold(5)`.
 - El test set se usa exactamente dos veces: línea base y modelo final.
 
+## Resultados
+
+Reporte completo: **[tuning_report.md](tuning_report.md)**.
+
+Modelo final: `RandomForestClassifier` con `class_weight=balanced`, `max_depth=6`, `max_features=0.3`, `min_samples_leaf=15`, `min_samples_split=10` y `n_estimators=300`, elegido con `RandomizedSearchCV` (50 configuraciones) y después `GridSearchCV` (144 combinaciones), optimizando F2 con validación cruzada de 5 folds sobre train.
+
+Comparación en el **mismo test set** (1409 clientes, 374 cancelan):
+
+| Métrica | Línea base | Ajustado |
+|---|---:|---:|
+| Recall | 0,4759 | **0,7995** |
+| Precision | 0,6034 | 0,5173 |
+| F1 | 0,5321 | 0,6282 |
+| **F2** | 0,4969 | **0,7208** |
+| ROC-AUC | 0,8162 | 0,8435 |
+| Accuracy | 0,7779 | 0,7488 |
+
+El modelo ajustado detecta 299 de las 374 cancelaciones (frente a 178): pasa de 196 a 75 falsos negativos, a cambio de pasar de 117 a 279 retenciones innecesarias. El F2 de validación cruzada (0,7246) no se compara con estas cifras de test.
+
 ## Estructura del repositorio
 
 | Ruta | Contenido |
 |------|-----------|
 | `notebooks/streamloop_churn_tuning.ipynb` | Notebook principal con todo el proceso |
 | `results/` | Métricas (JSON), tablas (CSV) y gráficos generados por el notebook |
-| `tuning_report.md` | Reporte final del ajuste (se añade en la última fase) |
+| `tuning_report.md` | Reporte final del ajuste |
 | `memory-bank/` | Plan por fases y registro de avance |
 | `requirements.txt` | Dependencias de Python |
 | `learn.json` | Metadatos del proyecto en 4Geeks |
