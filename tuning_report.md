@@ -53,7 +53,7 @@ F2 medio en CV (train): 0,7246, con una std de 0,0172 entre folds. El modelo es 
 Para StreamLoop, un cliente que cancela sin ser detectado (falso negativo) cuesta mucho más que una acción de retención innecesaria (falso positivo): el primero es un ingreso perdido; el segundo, el coste de un descuento o una llamada.
 
 - **F2** (`make_scorer(fbeta_score, beta=2)`) pondera el recall el doble que la precision, alineado con esa asimetría de costes.
-- **No premia el modelo trivial** «todos cancelan»: tendría recall 1,0, pero una precision de ~0,27 hunde su F2.
+- **No premia el modelo trivial** «todos cancelan» por encima de un modelo útil: tendría recall 1,0, pero con una precision de 0,265 su F2 en test sería ≈ 0,644, claramente por debajo del 0,7208 del modelo ajustado. Aun así, ese 0,644 es una referencia mínima a tener presente: F2 castiga la baja precision de forma moderada, no severa.
 - **Se descarta la `accuracy`**: con un desbalance 73/27, un modelo que nunca predice cancelación ya rondaría el 73 %. La línea base lo ilustra: tiene la mayor accuracy (0,78) y, aun así, deja escapar a más de la mitad de los clientes que cancelan.
 
 ## 5. Proceso: Random → Grid
