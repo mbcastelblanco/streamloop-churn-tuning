@@ -1,0 +1,36 @@
+{
+  "model": "RandomForestClassifier ajustado (grid_search.best_estimator_, candidato #1)",
+  "params": {
+    "class_weight": "balanced",
+    "max_depth": 6,
+    "max_features": 0.3,
+    "min_samples_leaf": 15,
+    "min_samples_split": 10,
+    "n_estimators": 300
+  },
+  "cv_f2_mean": 0.7246,
+  "metrics": {
+    "recall": 0.7995,
+    "precision": 0.5173,
+    "f1": 0.6282,
+    "f2": 0.7208,
+    "roc_auc": 0.8435,
+    "accuracy": 0.7488
+  },
+  "confusion_matrix": {
+    "labels": [
+      0,
+      1
+    ],
+    "matrix": [
+      [
+        756,
+        279
+      ],
+      [
+        75,
+        299
+      ]
+    ]
+  }
+}
